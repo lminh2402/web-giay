@@ -1,0 +1,97 @@
+﻿@model khoaLuan_webGiay.Data.Order
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Chi Tiết Đơn Hàng</h1>
+
+    <div class="card shadow-sm rounded-4 mb-4">
+        <div class="card-header bg-primary text-white rounded-top-4">
+            <h5 class="mb-0"><i class="bi bi-receipt me-2"></i>Thông Tin Đơn Hàng</h5>
+        </div>
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Ngày đặt hàng</dt>
+                <dd class="col-sm-9">@Html.DisplayFor(model => model.OrderDate)</dd>
+
+                <dt class="col-sm-3">Tổng tiền</dt>
+                <dd class="col-sm-9 text-success fw-bold">@Model.TotalAmount.ToString("N0") VND</dd>
+
+                <dt class="col-sm-3">Trạng thái</dt>
+                <dd class="col-sm-9">
+                    @if (Model?.OrderStatus == "Pending")
+                    {
+                        <span class="badge bg-warning text-dark">Đang xử lý</span>
+                    }
+                    else if (Model?.OrderStatus == "Completed")
+                    {
+                        <span class="badge bg-success">Hoàn thành</span>
+                    }
+                    else if (Model?.OrderStatus == "Cancelled")
+                    {
+                        <span class="badge bg-danger">Đã hủy</span>
+                    }
+                    else
+                    {
+                        @Model?.OrderStatus
+                    }
+                </dd>
+
+                <dt class="col-sm-3">Địa chỉ giao hàng</dt>
+                <dd class="col-sm-9">@Model.ShippingAddress</dd>
+
+                <dt class="col-sm-3">Email</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Số điện thoại</dt>
+                <dd class="col-sm-9">@Model.PhoneNumber</dd>
+
+                <dt class="col-sm-3">Người dùng</dt>
+                <dd class="col-sm-9">@Model.User?.UserName</dd>
+            </dl>
+        </div>
+        <div class="card-footer bg-light text-end rounded-bottom-4">
+            <a form="form0" asp-action="EditOrder" asp-route-id="@Model.OrderId" class="btn btn-primary me-2">
+                <i class="bi bi-check-circle"></i> Sửa
+            </a>
+            <a asp-action="ExportOrderPdf" asp-route-id="@Model.OrderId" class="btn btn-danger">
+                <i class="bi bi-file-earmark-pdf"></i> Xuất PDF
+            </a>
+            <a asp-action="Order" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-circle"></i> Quay lại danh sách
+            </a>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function exportOrderToPdf() {
+            const element = document.querySelector('.card');
+
+            html2canvas(element, {
+                scale: 2,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+
+                // Chuyển px → mm: 1px = 0.264583 mm
+                const imgWidthMm = 80; // 80mm chiều ngang
+                const imgHeightMm = canvas.height * 0.264583 * (imgWidthMm / (canvas.width * 0.264583));
+
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: [imgWidthMm, imgHeightMm]
+                });
+
+                pdf.addImage(imgData, 'JPEG', 0, 0, imgWidthMm, imgHeightMm);
+                pdf.save('don-hang-' + '@Html.Raw(Model.OrderId)' + '.pdf');
+            });
+        }
+    </script>
+}

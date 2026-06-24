@@ -1,0 +1,379 @@
+﻿@using System.Security.Claims
+@model khoaLuan_webGiay.ViewModels.ProductVMDT
+@using khoaLuan_webGiay.ViewModels
+
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    Layout = "_Product";
+}
+
+<!-- Breadcrumb Start -->
+<div class="container-fluid">
+    <div class="row px-xl-5">
+        <div class="col-12">
+            <nav class="breadcrumb bg-light mb-30">
+                <a class="breadcrumb-item text-dark" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                <a class="breadcrumb-item text-dark" asp-controller="Products" asp-action="Index">Sản phẩm</a>
+                <span class="breadcrumb-item active">Chi tiết sản phẩm</span>
+            </nav>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb End -->
+<!-- Shop Detail Start -->
+<div class="container-fluid pb-5">
+    <div class="row px-xl-5">
+        <div class="col-lg-5 mb-30">
+            <div class="single_product_thumb">
+                <div id="product_details_slider" class="carousel slide" data-ride="carousel">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <!-- Trigger Modal on Click -->
+                            @{
+                                // Lấy ImageUrl từ item, đảm bảo không null
+                                var imageUrl = Model.ImageUrl?.ToString() ?? "";
+
+                                // Kiểm tra nếu thiếu phần mở rộng (".jpg") thì thêm vào
+                                var imageFile = string.IsNullOrEmpty(System.IO.Path.GetExtension(imageUrl))
+                                ? imageUrl + ".jpg"
+                                : imageUrl;
+
+                                // Đường dẫn đến ảnh
+                                var imagePath = Url.Content("~/img/products/" + imageFile);
+                            }
+
+                            <a class="product-img" href="#" data-toggle="modal" data-target="#imageModal" title="Click để xem rỏ hơn">
+                                <img class="img-fluid w-100" src="@imagePath" alt="@Model.ProductName"
+                                     onerror="this.onerror=null; this.src='/img/products/default.jpg';" />
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for Image Zoom -->
+        <div class="modal fade" id="imageModal" tabindex="-1" role="dialog" aria-labelledby="imageModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="imageModalLabel">@Model.ProductName</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <!-- Zoomed Image -->
+                        <img id="zoomedImage" class="img-fluid" src="@Url.Content("~/img/Products/" + Model.ImageUrl )" alt="@Model.ProductName">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 h-auto mb-30">
+            <div class="h-100 bg-light p-30">
+                <h3>@Model.ProductName</h3>
+                <div class="d-flex mb-3">
+                    <div class="text-primary mr-2">
+                        <small class="fas fa-star"></small>
+                        <small class="fas fa-star"></small>
+                        <small class="fas fa-star"></small>
+                        <small class="fas fa-star-half-alt"></small>
+                        <small class="far fa-star"></small>
+                    </div>
+
+                </div>
+                <h3 class="font-weight-semi-bold mb-4">@Model.Price.ToString("N0") VND</h3>
+                <!-- Chọn kích thước -->
+                <form asp-action="AddToCart" asp-controller="Carts" asp-route-id="@Model.ProductId" method="post" id="addToCartForm">
+                    <div class="d-flex mb-3">
+                        <strong class="text-dark mr-3">Sizes:</strong>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="size-1" name="size" value="39"
+                            @(TempData["SelectedSize"] != null && (int)TempData["SelectedSize"] == 39 ? "checked" : "") required>
+                            <label class="custom-control-label" for="size-1">39</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="size-2" name="size" value="40"
+                            @(TempData["SelectedSize"] != null && (int)TempData["SelectedSize"] == 40 ? "checked" : "")>
+                            <label class="custom-control-label" for="size-2">40</label>
+                        </div>
+                        <div class="custom-control custom-radio custom-control-inline">
+                            <input type="radio" class="custom-control-input" id="size-3" name="size" value="41"
+                            @(TempData["SelectedSize"] != null && (int)TempData["SelectedSize"] == 41 ? "checked" : "")>
+                            <label class="custom-control-label" for="size-3">41</label>
+                        </div>
+                    </div>
+                    @{
+                        var sizeQuantities = ViewBag.SizeQuantities as Dictionary<string, int> ?? new Dictionary<string, int>();
+                    }
+
+                    @if (sizeQuantities.Any())
+                    {
+                        <div class="mb-3">
+                            <strong>Số lượng theo size:</strong>
+                            <ul class="list-unstyled mt-2">
+                                @foreach (var kv in sizeQuantities.OrderBy(k => k.Key))
+                                {
+                                    <li>- Size @kv.Key: <span class="text-danger">@kv.Value</span> sản phẩm</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+
+                    <form asp-controller="Carts" asp-action="AddToCart" method="post">
+                        <!-- BẮT BUỘC: ProductId phải được truyền -->
+                        <input type="hidden" name="ProductId" value="@Model.ProductId" />
+                        <input type="hidden" name="Size" id="selectedSize" />
+                        <input type="hidden" name="Quantity" class="quantity-hidden" value="1" />
+
+                        <div class="d-flex align-items-center mb-4">
+                            <div class="input-group quantity mr-3" style="width: 130px;">
+                                <button type="button" class="btn btn-warning btn-minus"><i class="fa fa-minus"></i></button>
+                                <input type="text" class="form-control bg-secondary text-center quantity-input" value="1" readonly />
+                                <button type="button" class="btn btn-warning btn-plus"><i class="fa fa-plus"></i></button>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-shopping-cart mr-1"></i> Thêm vào Giỏ hàng
+                            </button>
+                        </div>
+                    </form>
+                </form>
+
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        @TempData["Message"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <!--Mô tả và đánh giá-->
+    <div class="row px-xl-5">
+        <div class="col">
+            <div class="bg-light p-30">
+                <div class="nav nav-tabs mb-4">
+                    <a class="nav-item nav-link text-dark active" data-toggle="tab" href="#tab-pane-1">Mô tả sản phẩm</a>
+                    <a class="nav-item nav-link text-dark" data-toggle="tab" href="#tab-pane-3">Lượt đánh giá (@Model.Reviews.Count)</a>
+                </div>
+                <div class="tab-content">
+                    <!-- Tab Mô tả sản phẩm -->
+                    <div class="tab-pane fade show active" id="tab-pane-1">
+                        <h4 class="mb-3">Mô tả</h4>
+                        <p>@Model.Description</p>
+                    </div>
+
+                    <!-- Tab Reviews -->
+                    <div class="tab-pane fade" id="tab-pane-3">
+                        <div class="row">
+                            <!-- Hiển thị danh sách đánh giá -->
+                            <div class="col-md-6">
+                                <h4 class="mb-4">@Model.Reviews.Count review(s) for "@Model.ProductName"</h4>
+                                @if (Model.Reviews.Any())
+                                {
+                                    @foreach (var review in Model.Reviews)
+                                    {
+                                        <div class="media mb-4">
+                                            <img src="@Url.Content("~/img/users/" + review.ImageUrl)"
+                                                 alt="@review.FullName"
+                                                 class="img-fluid mr-3 mt-1"
+                                                 style="width: 45px; height: 45px; object-fit: cover;">
+
+                                            <div class="media-body">
+                                                <h6>@review.FullName<small> - <i>@review.ReviewDate.ToString("dd MMM yyyy")</i></small></h6>
+                                                <div class="text-primary mb-2">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        if (i <= review.Rating)
+                                                        {
+                                                            <i class="fas fa-star"></i>
+                                                        }
+                                                        else
+                                                        {
+                                                            <i class="far fa-star"></i>
+                                                        }
+                                                    }
+                                                </div>
+                                                <p>@review.Comment</p>
+
+                                                @if (!string.IsNullOrEmpty(review.MediaUrls))
+                                                {
+                                                    var mediaList = review.MediaUrls.Split(';');
+                                                    foreach (var media in mediaList)
+                                                    {
+                                                        var ext = System.IO.Path.GetExtension(media).ToLower();
+                                                        if (ext == ".mp4" || ext == ".mov")
+                                                        {
+                                                            <video controls class="mt-2" width=100px>
+                                                                <source src="@media" type="video/mp4" />
+                                                                Trình duyệt không hỗ trợ video.
+                                                            </video>
+                                                        }
+                                                        else
+                                                        {
+                                                            <img src="@media" alt="Ảnh đánh giá" class="img-fluid mt-2" style="max-height: 100px;" />
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p>Chưa có đánh giá nào.</p>
+                                }
+                            </div>
+                            @if (User.Identity.IsAuthenticated && ViewBag.CanReview == true)
+                            {
+                                <div class="col-md-6">
+                                    <h4 class="mb-4">Để lại một đánh giá và bình luận</h4>
+                                    <form method="post" enctype="multipart/form-data" asp-action="AddReview" asp-route-productId="@Model.ProductId" asp-route-orderItemId="@ViewBag.OrderItemId">
+                                        <div class="d-flex my-3">
+                                            <p class="mb-0 mr-2">Sản phẩm đạt số sao * :</p>
+                                            <div class="text-primary star-rating">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <label for="rating-@i" class="star">
+                                                        <input type="radio" id="rating-@i" name="rating" value="@i" class="d-none" onclick="highlightStars(@i)">
+                                                        <i class="far fa-star" data-star="@i"></i>
+                                                    </label>
+                                                }
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="comment">Đánh giá *</label>
+                                            <textarea name="comment" id="comment" cols="30" rows="5" class="form-control" required></textarea>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="MediaFiles">Tải ảnh hoặc video (tuỳ chọn)</label>
+                                            <input type="file" name="MediaFiles" multiple accept="image/*,video/*" class="form-control" />
+                                        </div>
+
+                                        <div class="form-group mb-0">
+                                            <button type="submit" class="btn btn-primary px-3">Để lại đánh giá của bạn</button>
+                                        </div>
+                                    </form>
+                                    <small class="text-muted">Giữ Ctrl (hoặc Cmd trên Mac) để chọn nhiều ảnh/video một lúc.</small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!--Sản phẩm tương tự-->
+    @if (ViewBag.RelatedProducts != null && ViewBag.RelatedProducts.Count > 0)
+    {
+        <div class="container-fluid py-5">
+            <h2 class="section-title position-relative text-uppercase mx-xl-5 mb-4">
+                <span class="bg-secondary pr-3">Sản phẩm tương tự</span>
+            </h2>
+            <div class="row px-xl-5">
+                <div class="col">
+                    <div class="owl-carousel related-carousel">
+                        @foreach (var item in ViewBag.RelatedProducts as List<ProductVM>)
+                        {
+                            <div class="product-item bg-light">
+                                <div class="product-img position-relative overflow-hidden">
+                                    <img class="img-fluid w-100" src="@Url.Content("~/img/products/" + item.ImageUrl)" alt="@item.ProductName"
+                                         onerror="this.onerror=null; this.src='/img/products/default.jpg';">
+                                    <div class="product-action">
+                                        <a title="Thêm vào giỏ hàng" asp-action="Details" asp-controller="Products" asp-route-id="@item.ProductId" class="btn btn-outline-dark btn-square">
+                                            <i class="fa fa-shopping-cart"></i>
+                                        </a>
+                                        <form method="post" asp-action="AddToWishList" asp-controller="WishLists" asp-route-productId="@item.ProductId" class="d-inline-block">
+                                            <button type="submit" class="btn btn-outline-dark btn-square" title="Thêm vào yêu thích">
+                                                <i class="far fa-heart"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="text-center py-4">
+                                    <a class="h6 text-decoration-none product-title" asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                        @item.ProductName
+                                    </a>
+                                    <div class="d-flex align-items-center justify-content-center mt-2">
+                                        <h5>@item.Price.ToString("N0") VND</h5>
+                                        @if (item.Discount > 0)
+                                        {
+                                            <h6 class="text-muted ml-2"><del>@item.Discount%</del></h6>
+                                        }
+                                    </div>
+                                    <div class="d-flex align-items-center justify-content-center mb-1">
+                                        @for (int i = 0; i < 5; i++)
+                                        {
+                                            <small class="fa fa-star text-primary mr-1"></small>
+                                        }
+                                        <small>(@item.Rating)</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        // ⭐⭐⭐⭐ ĐÁNH GIÁ SAO ⭐⭐⭐⭐
+        function highlightStars(rating) {
+            const stars = document.querySelectorAll(".star-rating .fa-star");
+            stars.forEach(star => {
+                star.classList.remove("fas"); // sao đầy
+                star.classList.add("far");    // sao rỗng
+            });
+
+            for (let i = 1; i <= rating; i++) {
+                const star = document.querySelector(`.star-rating .fa-star[data-star="${i}"]`);
+                if (star) {
+                    star.classList.remove("far");
+                    star.classList.add("fas");
+                }
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const selectedRating = document.querySelector('.star-rating input[name="rating"]:checked');
+            if (selectedRating) {
+                highlightStars(selectedRating.value);
+            }
+
+            // 👟 TĂNG / GIẢM SỐ LƯỢNG 👟
+            $(".btn-plus").click(function () {
+                let input = $(this).siblings(".quantity-input");
+                let hidden = $(this).closest("form").find(".quantity-hidden");
+                let quantity = parseInt(input.val()) || 1;
+                quantity += 0;
+                input.val(quantity);
+                hidden.val(quantity);
+            });
+
+            $(".btn-minus").click(function () {
+                let input = $(this).siblings(".quantity-input");
+                let hidden = $(this).closest("form").find(".quantity-hidden");
+                let quantity = parseInt(input.val()) || 1;
+                if (quantity > 1) {
+                    quantity -= 0;
+                    input.val(quantity);
+                    hidden.val(quantity);
+                }
+            });
+        });
+    </script>
+}
+

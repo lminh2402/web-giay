@@ -1,0 +1,58 @@
+﻿@model IEnumerable<khoaLuan_webGiay.Data.WishList>
+
+@{
+    ViewData["Title"] = "Danh sách yêu thích";
+    Layout = "_Product";
+}
+
+<div>
+    <center><h2>Danh sách yêu thích của bạn</h2></center>
+
+    <!-- Hiển thị thông báo nếu có -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <!-- Kiểm tra nếu danh sách yêu thích có sản phẩm -->
+    @if (Model.Any())
+    {
+        <ul class="list-group">
+            @foreach (var item in Model)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div class="d-flex">
+                        <!-- Hiển thị hình ảnh sản phẩm -->
+                        <img src="@Url.Content("~/img/products/" + item.Product.ImageUrl)"
+                             alt="Hình"
+                             class="img-thumbnail"
+                             style="width: 50px; height: 50px; object-fit: cover;">
+
+                        <!-- Tên sản phẩm -->
+                        <a asp-action="Details" asp-controller="Products" asp-route-id="@item.ProductId"> <span class="ml-2">@item.Product.ProductName</span> </a>
+                    </div>
+
+                    <!-- Nút xóa sản phẩm khỏi danh sách yêu thích -->
+                    <form method="post" asp-action="DeleteProduct" asp-route-productId="@item.ProductId" class="d-inline-block">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fa fa-trash"></i> Xóa
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <center>  <p>Chưa có sản phẩm nào trong danh sách yêu thích của bạn.</p> </center>
+        <center>  <a asp-controller="Products" asp-action="Index" class="btn btn-lg btn-warning px-4" w-100>Quay lại</a> </center>
+    }
+</div>

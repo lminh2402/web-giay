@@ -1,0 +1,132 @@
+﻿@model List<khoaLuan_webGiay.ViewModels.OrderHistoryViewModel>
+
+@{
+    ViewData["Title"] = "Lịch sử mua hàng";
+    Layout = "_Product";
+}
+
+<div class="container">
+    <h2>Lịch sử mua hàng</h2>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">Bạn chưa có đơn hàng nào.</p>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            <div class="card mb-3">
+                <div class="card-header">
+                    <strong>Đơn hàng #@order.OrderId</strong> - Ngày: @order.OrderDate
+                    <span class="badge badge-primary">@order.OrderStatus</span>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        @foreach (var item in order.OrderItems)
+                        {
+                            <li class="list-group-item">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId">
+                                            <strong>@item.ProductName</strong> - Kích thước: @item.Size
+                                        </a>
+                                    </div>
+                                    <div>
+                                        @item.Quantity x
+                                        <del>@string.Format("{0:N0} VNĐ", item.Price)</del>
+                                        <strong class="text-danger ml-2">
+                                            @string.Format("{0:N0} VNĐ", item.FinalPrice)
+                                        </strong>
+                                        <small class="text-muted">(Đã giảm @item.Discount%)</small>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <span><strong>Tổng cộng:</strong> @string.Format("{0:N0} VNĐ", order.TotalAmount)</span>
+                        <div>
+                            @switch (order.OrderStatus)
+                            {
+                                case "Pending":
+                                    <div>
+                                        <span class="badge bg-warning text-dark">Đang chờ xử lý</span>
+                                        <form asp-action="CancelOrder" method="post" style="display: inline;">
+                                            <input type="hidden" name="orderId" value="@order.OrderId" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Hủy đơn hàng</button>
+                                        </form>
+                                    </div>
+                                    break;
+                                case "Completed":
+                                    <span class="badge bg-success">Hoàn thành</span>
+                                    break;
+                                case "Cancelled":
+                                    <span class="badge bg-danger">Đã hủy</span>
+                                    break;
+                                case "Confirmed":
+                                    <span class="badge bg-primary">Đã xác nhận</span>
+                                    break;
+                                case "ReturnRequested":
+                                    <span class="badge bg-warning text-dark">Đã yêu cầu trả hàng</span>
+                                    break;
+                                case "ReturnConfirmed":
+                                    <span class="badge bg-info text-dark">Trả hàng thành công</span>
+                                    break;
+                                case "Shipped":
+                                    <div>
+                                        <span class="badge bg-info">Đã giao hàng</span>
+
+                                        <form asp-action="ConfirmReceivedOrder" method="post" style="display: inline;">
+                                            <input type="hidden" name="orderId" value="@order.OrderId" />
+                                            <button type="submit" class="btn btn-success btn-sm">Xác nhận đã nhận</button>
+                                        </form>
+
+                                        <form asp-action="RequestReturn" method="post" style="display: inline; margin-left: 10px;">
+                                            <input type="hidden" name="orderId" value="@order.OrderId" />
+                                            <button type="submit" class="btn btn-warning btn-sm">Yêu cầu trả hàng</button>
+                                        </form>
+                                    </div>
+                                    break;
+                                default:
+                                    <span class="badge bg-secondary">Không rõ trạng thái</span>
+                                    break;
+                            }
+                        </div>
+                    </div>
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+                    }
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                    }
+
+                </div>
+                <nav aria-label="Page navigation example" class="mt-3">
+                    <ul class="pagination justify-content-center">
+
+                        <li class="page-item @(ViewBag.PageNumber == 1 ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("History", new { pageNumber = ViewBag.PageNumber - 1, pageSize = ViewBag.PageSize })">Trang trước</a>
+                        </li>
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Trang @ViewBag.PageNumber / @ViewBag.TotalPages
+                            </span>
+                        </li>
+
+                        <li class="page-item @(ViewBag.PageNumber == ViewBag.TotalPages ? "disabled" : "")">
+                            <a class="page-link" href="@Url.Action("History", new { pageNumber = ViewBag.PageNumber + 1, pageSize = ViewBag.PageSize })">Trang kế tiếp</a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </div>
+        }
+    }
+</div>
