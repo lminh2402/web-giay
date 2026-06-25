@@ -1,4 +1,4 @@
-﻿@model khoaLuan_webGiay.ViewModels.LoginViewModel
+@model khoaLuan_webGiay.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Đăng nhập";
@@ -32,6 +32,20 @@
                 <a href="/Users/ForgotPassword" class="text-decoration-none text-dark small">
                     <h5><i class="bi bi-question-circle me-1"></i>Quên mật khẩu?</h5>
                 </a>
+            </div>
+
+            <!-- Nút đăng nhập nhanh -->
+            <hr class="mt-4 mb-3" />
+            <div class="text-center">
+                <p class="text-muted small mb-2">Đăng nhập nhanh (Không cần Database)</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a href="/Users/QuickLoginDirect?role=Admin" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-person-badge me-1"></i> Admin
+                    </a>
+                    <a href="/Users/QuickLoginDirect?role=User" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-person me-1"></i> Khách
+                    </a>
+                </div>
             </div>
         </form>
     </div>

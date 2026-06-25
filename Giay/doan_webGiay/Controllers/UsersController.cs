@@ -214,6 +214,32 @@ namespace khoaLuan_webGiay.Controllers
             return View(model);
         }
 
+        // Đăng nhập nhanh không cần Database (Dành cho demo)
+        [HttpGet]
+        public async Task<IActionResult> QuickLoginDirect(string role)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, role == "Admin" ? "Admin Demo" : "Khách Demo"),
+                new Claim(ClaimTypes.NameIdentifier, role == "Admin" ? "9999" : "8888"),
+                new Claim("UserId", role == "Admin" ? "9999" : "8888"),
+                new Claim(ClaimTypes.Role, role == "Admin" ? "Admin" : "User"),
+                new Claim("ImageUrl", "user_boy.jpg")
+            };
+
+            var identity = new ClaimsIdentity(claims, "MyCookieAuth");
+            var principal = new ClaimsPrincipal(identity);
+
+            await HttpContext.SignInAsync("MyCookieAuth", principal);
+
+            if (role == "Admin")
+            {
+                return RedirectToAction("Index", "Admin", new { area = "Admin" });
+            }
+
+            return RedirectToAction("Index", "Home");
+        }
+
         //LogOut
         public async Task<IActionResult> Logout()
         {
